@@ -1,0 +1,68 @@
+syntax = "proto3";
+
+package minga;
+
+import "common.proto";
+
+message ReadMingasRequest {
+  repeated string hash = 1;
+}
+
+message ReadMingasResponse {
+  Status status = 1;
+  repeated Reason reasons = 2;
+  repeated Minga minga_list = 3;
+}
+
+message ReadUserMingaRequest {}
+
+message ReadUserMingaResponse {
+  Status status = 1;
+  Reason reason = 2;
+  Minga minga = 3;
+  int32 member_count = 4;
+  string minga_address = 5;
+}
+
+message UpdateMingasRequest {
+  repeated Minga minga_list = 1;
+}
+
+message UpdateMingasResponse {
+  Status status = 1;
+  repeated Reason reasons = 2;
+}
+
+message GetMingaSettingsRequest {
+  string hash = 1;
+}
+
+message GetMingaSettingsResponse {
+  Status status = 1;
+  repeated MingaSetting settings = 2;
+}
+
+message UpdateMingaSettingRequest {
+  string hash = 1;
+  string name = 2;
+  string value = 3;
+}
+
+message UpdateMingaSettingResponse {
+  Status status = 1;
+}
+
+message GetMingaDashboardRequest {}
+message GetMingaDashboardResponse {
+  Status status = 1;
+  int32 active_count = 2;
+  int32 total_count = 3;
+}
+
+service MingaManager {
+  rpc ReadMingas(ReadMingasRequest) returns (ReadMingasResponse);
+  rpc ReadUserMinga(ReadUserMingaRequest) returns (ReadUserMingaResponse);
+  rpc UpdateMingas(UpdateMingasRequest) returns (UpdateMingasResponse);
+  rpc GetMingaSettings(GetMingaSettingsRequest) returns (GetMingaSettingsResponse);
+  rpc UpdateMingaSetting(UpdateMingaSettingRequest) returns (UpdateMingaSettingResponse);
+}

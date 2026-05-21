@@ -1,0 +1,174 @@
+syntax = "proto3";
+
+package minga;
+
+import "common.proto";
+
+message LoginRequest {
+  LoginLocal deprecated_local_login = 1;
+  string email = 2;
+  string password = 3;
+  string device_id = 4;
+  string firebase_registration_token = 5;
+  string ga_client_id = 6;
+
+  message LoginLocal {
+    string username = 1;
+    string password = 2;
+    string device_id = 3;
+  }
+}
+
+message LoginResponse {
+  Status status = 1;
+  string custom_auth_token = 2;
+  string uid = 3;
+  string person_name = 4;
+  string minga_name = 5;
+  string minga_logo = 6;
+  Reason reason = 7;
+  Account account = 8;
+  PersonContentMeta person_content_meta = 9;
+  PersonViewMinimal person_view_minimal = 10;
+  Date birthdate = 11;
+  bool public_birthdate = 12;
+  string api_url = 13;
+  AppConfig app_config = 14;
+  string account_role_type = 15;
+  MingaInfo minga_info = 16;
+  repeated string parent_group_hash = 17;
+  bool dm_personal_preference = 18;
+  repeated string ftue_screens = 19;
+  bool show_rate_app = 20;
+  bool disabled_dm = 21;
+  Date account_created = 22;
+  int32 logins = 23;
+  repeated MingaInfo user_mingas = 24;
+  string email = 25;
+}
+
+message AppConfig {
+  string cdn = 1;
+  string api = 2;
+}
+
+message LoginValidationRequest {
+  string identity_token = 1;
+  string device_id = 2;
+  string firebase_registration_token = 3;
+  string ga_client_id = 4;
+  string custom_oauth_token = 5;
+  string custom_oauth_provider = 6;
+}
+
+// Field 4 of the Validate response — decoded from HAR.
+// field 1 = full name, field 5 = avatar URL.
+message ValidatePersonInfo {
+  string name       = 1;
+  string avatar_url = 5;
+}
+
+message LoginValidationResponse {
+  Status            status            = 1;
+  string            custom_auth_token = 2; // person hash UUID
+  // field 3: Firebase JWT (omitted — not needed)
+  ValidatePersonInfo person_info      = 4;
+}
+
+message CreateAccountRequest {
+  oneof account_auth {
+    string pin = 1;
+    string reset_token = 6;
+    string minga_invite_code = 8;
+  }
+  string detached_sso_id_token = 14;
+  string grade = 15;
+}
+
+message CreateAccountResponse {
+  Status status = 1;
+  string custom_auth_token = 2;
+  Account account = 3;
+  string uid = 4;
+  PersonContentMeta person_content_meta = 5;
+  string person_name = 6;
+  string minga_name = 7;
+  string minga_logo = 8;
+  PersonViewMinimal person_view_minimal = 9;
+  Date birthdate = 11;
+  bool public_birthdate = 12;
+  string api_url = 13;
+  AppConfig app_config = 14;
+  string account_role_type = 15;
+  MingaInfo minga_info = 16;
+  repeated string parent_group_hash = 17;
+  bool dm_personal_preference = 18;
+  repeated string ftue_screens = 19;
+  bool show_rate_app = 20;
+  bool disabled_dm = 21;
+  Date account_created = 22;
+  int32 logins = 23;
+  repeated MingaInfo user_mingas = 24;
+  string email = 25;
+}
+
+message InternalServiceLoginRequest {
+  string api_key = 1;
+}
+
+message InternalServiceLoginResponse {
+  string custom_auth_token = 1;
+}
+
+message ForgotPasswordRequest {
+  string email = 1;
+}
+
+message ForgotPasswordResponse {
+  Status status = 1;
+}
+
+message ResetPasswordRequest {
+  string email = 1;
+  string reset_token = 2;
+  string new_password = 3;
+}
+
+message ResetPasswordResponse {
+  Status status = 1;
+}
+
+message LogoutRequest {}
+message LogoutResponse {}
+
+// OnStartup — called immediately after opening the app (no auth needed).
+// Returns the accessible mingas. The first entry is the user's primary school.
+// Field layout decoded from HAR: field 3 is a wrapper message whose field 1
+// repeats once per minga.
+message OnStartupRequest {}
+
+message OnStartupMinga {
+  string hash = 1;
+  string name = 2;
+  string description = 3;
+}
+
+message OnStartupMingaList {
+  repeated OnStartupMinga items = 1;
+}
+
+message OnStartupResponse {
+  Status status = 1;
+  // field 2 is unobserved; field 3 carries the minga list.
+  OnStartupMingaList minga_list = 3;
+}
+
+service LoginManager {
+  rpc Login(LoginRequest) returns (LoginResponse);
+  rpc Logout(LogoutRequest) returns (LogoutResponse);
+  rpc OnStartup(OnStartupRequest) returns (OnStartupResponse);
+  rpc CreateAccount(CreateAccountRequest) returns (CreateAccountResponse);
+  rpc ForgotPassword(ForgotPasswordRequest) returns (ForgotPasswordResponse);
+  rpc ResetPassword(ResetPasswordRequest) returns (ResetPasswordResponse);
+  rpc InternalServiceLogin(InternalServiceLoginRequest) returns (InternalServiceLoginResponse);
+}

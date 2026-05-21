@@ -1,0 +1,776 @@
+syntax = "proto3";
+
+package minga;
+
+import "common.proto";
+
+// ════════════════════════════════════════════════════════════════════════
+//  ContentFeed
+// ════════════════════════════════════════════════════════════════════════
+
+message GetContentFeedRequest {
+  string minga_hash = 1;
+  int32 limit = 2;
+  string page_token = 3;
+}
+
+message GetContentFeedResponse {
+  Status status = 1;
+  repeated ContentItem items = 2;
+  string next_page_token = 3;
+}
+
+message ContentItem {
+  string hash = 1;
+  string type = 2;
+  string title = 3;
+  string body = 4;
+  string image_url = 5;
+  string video_url = 6;
+  PersonViewMinimal author = 7;
+  Date created_at = 8;
+  int32 like_count = 9;
+  bool liked_by_me = 10;
+  repeated string attachment_urls = 11;
+  bool pinned = 12;
+}
+
+// ════════════════════════════════════════════════════════════════════════
+//  PostManager
+// ════════════════════════════════════════════════════════════════════════
+
+message LikePostRequest {
+  string post_hash = 1;
+}
+
+message LikePostResponse {
+  Status status = 1;
+  int32 new_count = 2;
+}
+
+message UnlikePostRequest {
+  string post_hash = 1;
+}
+
+message UnlikePostResponse {
+  Status status = 1;
+  int32 new_count = 2;
+}
+
+message AddCommentRequest {
+  string post_hash = 1;
+  string text = 2;
+}
+
+message AddCommentResponse {
+  Status status = 1;
+}
+
+message FetchCommentsRequest {
+  string post_hash = 1;
+  int32 limit = 2;
+}
+
+message FetchCommentsResponse {
+  Status status = 1;
+  repeated Comment comments = 2;
+}
+
+message Comment {
+  string hash = 1;
+  string text = 2;
+  PersonViewMinimal author = 3;
+  Date created_at = 4;
+}
+
+// ════════════════════════════════════════════════════════════════════════
+//  HallPassManager
+// ════════════════════════════════════════════════════════════════════════
+
+message GetHallPassesRequest {
+  string minga_hash = 1;
+  string person_hash = 2;
+  Date date_from = 3;
+  Date date_to = 4;
+}
+
+message GetHallPassesResponse {
+  Status status = 1;
+  repeated HallPass hall_passes = 2;
+}
+
+message HallPass {
+  int32 id = 1;
+  string from_person_hash = 2;
+  string to_person_hash = 3;
+  string reason = 4;
+  Date created_at = 5;
+  Date expires_at = 6;
+  string status = 7;
+  string type = 8;
+}
+
+message CreateHallPassRequest {
+  string from_person_hash = 1;
+  string to_person_hash = 2;
+  string reason = 3;
+  int32 duration_minutes = 4;
+}
+
+message CreateHallPassResponse {
+  Status status = 1;
+  HallPass hall_pass = 2;
+}
+
+message ApproveHallPassRequest {
+  int32 hall_pass_id = 1;
+}
+
+message ApproveHallPassResponse {
+  Status status = 1;
+}
+
+message CancelHallPassRequest {
+  int32 hall_pass_id = 1;
+}
+
+message CancelHallPassResponse {
+  Status status = 1;
+}
+
+// ════════════════════════════════════════════════════════════════════════
+//  NotificationManager
+// ════════════════════════════════════════════════════════════════════════
+
+message SendBroadcastRequest {
+  string title = 1;
+  string body = 2;
+  repeated string target_roles = 3;
+  repeated string target_person_hashes = 4;
+}
+
+message SendBroadcastResponse {
+  Status status = 1;
+  int32 sent_count = 2;
+}
+
+message LoadUnviewedNotificationsRequest {}
+
+message LoadUnviewedNotificationsResponse {
+  int32 count = 1;
+  repeated Notification notifications = 2;
+}
+
+message Notification {
+  int32 id = 1;
+  string title = 2;
+  string body = 3;
+  string type = 4;
+  bool viewed = 5;
+  Date created_at = 6;
+  string image_url = 7;
+  string action_url = 8;
+  string actor_hash = 9;
+}
+
+message MarkViewedRequest {
+  repeated int32 notification_id = 1;
+}
+
+message MarkViewedResponse {
+  Status status = 1;
+}
+
+message MarkReadRequest {
+  repeated int32 notification_id = 1;
+}
+
+message MarkReadResponse {
+  Status status = 1;
+}
+
+message GetNotificationsRequest {
+  int32 limit = 1;
+  string page_token = 2;
+}
+
+message GetNotificationsResponse {
+  Status status = 1;
+  repeated Notification notifications = 2;
+}
+
+// ════════════════════════════════════════════════════════════════════════
+//  CheckinManager
+// ════════════════════════════════════════════════════════════════════════
+
+message CheckinRequest {
+  string person_hash = 1;
+  string reason = 2;
+  string minga_hash = 3;
+}
+
+message CheckinResponse {
+  Status status = 1;
+}
+
+message CheckoutRequest {
+  string person_hash = 1;
+  string minga_hash = 2;
+}
+
+message CheckoutResponse {
+  Status status = 1;
+}
+
+// ════════════════════════════════════════════════════════════════════════
+//  FeedEventManager
+// ════════════════════════════════════════════════════════════════════════
+
+message CreateEventRequest {
+  string title = 1;
+  string description = 2;
+  Date start_date = 3;
+  Date end_date = 4;
+  string location = 5;
+  string minga_hash = 6;
+  bool all_day = 7;
+  string color = 8;
+}
+
+message CreateEventResponse {
+  Status status = 1;
+  Event event = 2;
+}
+
+message Event {
+  int32 id = 1;
+  string title = 2;
+  string description = 3;
+  Date start_date = 4;
+  Date end_date = 5;
+  string location = 6;
+  string color = 7;
+  bool all_day = 8;
+  PersonViewMinimal creator = 9;
+}
+
+message GetEventsRequest {
+  string minga_hash = 1;
+  Date date_from = 2;
+  Date date_to = 3;
+}
+
+message GetEventsResponse {
+  Status status = 1;
+  repeated Event events = 2;
+}
+
+// ════════════════════════════════════════════════════════════════════════
+//  RegistrationManager
+// ════════════════════════════════════════════════════════════════════════
+
+message RegisterRequest {
+  string person_hash = 1;
+  string program_hash = 2;
+}
+
+message RegisterResponse {
+  Status status = 1;
+}
+
+// ════════════════════════════════════════════════════════════════════════
+//  PeopleManager
+// ════════════════════════════════════════════════════════════════════════
+
+message CreatePeopleRequest {
+  repeated Person persons = 1;
+  string minga_hash = 2;
+}
+
+message CreatePeopleResponse {
+  Status status = 1;
+  repeated Reason reasons = 2;
+  repeated string created_hashes = 3;
+}
+
+message ReadPeopleRequest {
+  repeated string hash = 1;
+}
+
+message ReadPeopleResponse {
+  Status status = 1;
+  repeated Person person_list = 2;
+}
+
+message UpdatePeopleRequest {
+  repeated Person persons = 1;
+}
+
+message UpdatePeopleResponse {
+  Status status = 1;
+  repeated Reason reasons = 2;
+}
+
+// ════════════════════════════════════════════════════════════════════════
+//  PeopleAdminManager
+// ════════════════════════════════════════════════════════════════════════
+
+message ArchivePeopleBulkRequest {
+  repeated string person_hash = 1;
+  bool archive = 2;
+}
+
+message ArchivePeopleBulkResponse {
+  Status status = 1;
+  repeated ArchiveBulkError errors = 2;
+}
+
+message ArchiveBulkError {
+  string person_hash = 1;
+  string error = 2;
+}
+
+message DeletePeopleBulkRequest {
+  repeated string person_hash = 1;
+}
+
+message DeletePeopleBulkResponse {
+  Status status = 1;
+  repeated ArchiveBulkError errors = 2;
+}
+
+message SyncPeopleBulkRequest {
+  repeated string person_hash = 1;
+}
+
+message SyncPeopleBulkResponse {
+  Status status = 1;
+}
+
+message ResendPinEmailRequest {
+  repeated string person_hash = 1;
+}
+
+message ResendPinEmailResponse {
+  Status status = 1;
+}
+
+// ════════════════════════════════════════════════════════════════════════
+//  MembershipListManager
+// ════════════════════════════════════════════════════════════════════════
+
+message GetMembershipListsRequest {}
+
+message GetMembershipListsResponse {
+  Status status = 1;
+  repeated MembershipList lists = 2;
+}
+
+message MembershipList {
+  int32 id = 1;
+  string name = 2;
+  string description = 3;
+  int32 member_count = 4;
+}
+
+message AddMembersToMembershipListRequest {
+  int32 list_id = 1;
+  repeated string person_hash = 2;
+}
+
+message AddMembersToMembershipListResponse {
+  Status status = 1;
+}
+
+message GetMembershipListMembersRequest {
+  int32 list_id = 1;
+}
+
+message GetMembershipListMembersResponse {
+  Status status = 1;
+  repeated Person persons = 2;
+}
+
+// ════════════════════════════════════════════════════════════════════════
+//  UserListManager
+// ════════════════════════════════════════════════════════════════════════
+
+message ListUserListsRequest {}
+
+message ListUserListsResponse {
+  Status status = 1;
+  repeated UserList lists = 2;
+}
+
+message UserList {
+  int32 id = 1;
+  string name = 2;
+  int32 member_count = 3;
+}
+
+message CreateUserListRequest {
+  string name = 1;
+}
+
+message CreateUserListResponse {
+  Status status = 1;
+  UserList list = 2;
+}
+
+message AddUserListMemberRequest {
+  int32 list_id = 1;
+  string person_hash = 2;
+}
+
+message AddUserListMemberResponse {
+  Status status = 1;
+}
+
+message RemoveUserListMemberRequest {
+  int32 list_id = 1;
+  string person_hash = 2;
+}
+
+message RemoveUserListMemberResponse {
+  Status status = 1;
+}
+
+// ════════════════════════════════════════════════════════════════════════
+//  PbisManager
+// ════════════════════════════════════════════════════════════════════════
+
+message GetPbisTypesRequest {}
+
+message GetPbisTypesResponse {
+  Status status = 1;
+  repeated PbisType types = 2;
+}
+
+message PbisType {
+  int32 id = 1;
+  string name = 2;
+  string description = 3;
+  bool positive = 4;
+  int32 point_value = 5;
+}
+
+message CreateBehaviorRequest {
+  string name = 1;
+  string description = 2;
+  int32 type_id = 3;
+  int32 point_value = 4;
+  string minga_hash = 5;
+}
+
+message CreateBehaviorResponse {
+  Status status = 1;
+}
+
+message GetBehaviorRequest {
+  int32 id = 1;
+}
+
+message GetBehaviorResponse {
+  Status status = 1;
+  Behavior behavior = 2;
+}
+
+message Behavior {
+  int32 id = 1;
+  string name = 2;
+  string description = 3;
+  int32 type_id = 4;
+  int32 point_value = 5;
+  bool active = 6;
+}
+
+// ════════════════════════════════════════════════════════════════════════
+//  FlexTimeManager
+// ════════════════════════════════════════════════════════════════════════
+
+message ListFlexTimePeriodsRequest {}
+
+message ListFlexTimePeriodsResponse {
+  Status status = 1;
+  repeated FlexTimePeriod periods = 2;
+}
+
+message FlexTimePeriod {
+  int32 id = 1;
+  string name = 2;
+  Date start_date = 3;
+  Date end_date = 4;
+  bool active = 5;
+}
+
+// ════════════════════════════════════════════════════════════════════════
+//  BellScheduleManager
+// ════════════════════════════════════════════════════════════════════════
+
+message GetBellSchedulesRequest {}
+
+message GetBellSchedulesResponse {
+  Status status = 1;
+  repeated BellSchedule schedules = 2;
+}
+
+message BellSchedule {
+  int32 id = 1;
+  string name = 2;
+  bool active = 3;
+  repeated BellPeriod periods = 4;
+}
+
+message BellPeriod {
+  string name = 1;
+  string start_time = 2;
+  string end_time = 3;
+}
+
+// ════════════════════════════════════════════════════════════════════════
+//  AutomationManager
+// ════════════════════════════════════════════════════════════════════════
+
+message ListAutomationsRequest {}
+
+message ListAutomationsResponse {
+  Status status = 1;
+  repeated Automation automations = 2;
+}
+
+message Automation {
+  int32 id = 1;
+  string name = 2;
+  string trigger_type = 3;
+  string action_type = 4;
+  bool active = 5;
+  string config = 6;
+}
+
+// ════════════════════════════════════════════════════════════════════════
+//  StatsReportManager
+// ════════════════════════════════════════════════════════════════════════
+
+message GetReportRequest {
+  string report_type = 1;
+  string minga_hash = 2;
+  Date date_from = 3;
+  Date date_to = 4;
+}
+
+message GetReportResponse {
+  Status status = 1;
+  string report_data = 2;
+  string download_url = 3;
+}
+
+// ════════════════════════════════════════════════════════════════════════
+//  ClassTypesService
+// ════════════════════════════════════════════════════════════════════════
+
+message GetClassTypesRequest {}
+
+message GetClassTypesResponse {
+  Status status = 1;
+  repeated ClassType class_types = 2;
+}
+
+message ClassType {
+  int32 id = 1;
+  string name = 2;
+  string code = 3;
+}
+
+// ════════════════════════════════════════════════════════════════════════
+//  SearchManager
+// ════════════════════════════════════════════════════════════════════════
+
+message SearchRequest {
+  string query = 1;
+  string scope = 2;
+  int32 limit = 3;
+}
+
+message SearchResponse {
+  Status status = 1;
+  repeated Person person_results = 2;
+  repeated ContentItem content_results = 3;
+}
+
+// ════════════════════════════════════════════════════════════════════════
+//  FeedbackService
+// ════════════════════════════════════════════════════════════════════════
+
+message SendFeedbackRequest {
+  string message = 1;
+  string category = 2;
+  string screenshot = 3;
+}
+
+message SendFeedbackResponse {
+  Status status = 1;
+}
+
+// ════════════════════════════════════════════════════════════════════════
+//  AdminModerationManager
+// ════════════════════════════════════════════════════════════════════════
+
+message GetModerationPostsRequest {
+  int32 limit = 1;
+  string page_token = 2;
+}
+
+message GetModerationPostsResponse {
+  Status status = 1;
+  repeated ContentItem posts = 2;
+  string next_page_token = 3;
+}
+
+// ════════════════════════════════════════════════════════════════════════
+//  DateRangePresetManager
+// ════════════════════════════════════════════════════════════════════════
+
+message GetDateRangePresetsRequest {}
+
+message GetDateRangePresetsResponse {
+  Status status = 1;
+  repeated DateRangePreset presets = 2;
+}
+
+message DateRangePreset {
+  int32 id = 1;
+  string name = 2;
+  Date start_date = 3;
+  Date end_date = 4;
+  bool active = 5;
+}
+
+// ════════════════════════════════════════════════════════════════════════
+//  AnalyticsClient
+// ════════════════════════════════════════════════════════════════════════
+
+message EmitEventRequest {
+  string event_name = 1;
+  string event_data = 2;
+  string user_id = 3;
+}
+
+message EmitEventResponse {
+  Status status = 1;
+}
+
+// ════════════════════════════════════════════════════════════════════════
+//  ProfileService
+// ════════════════════════════════════════════════════════════════════════
+
+message ReadProfileRequest {}
+
+message ReadProfileResponse {
+  Status status = 1;
+  Person person = 2;
+  PersonViewMinimal view = 3;
+}
+
+message UpdateProfileRequest {
+  string first_name = 1;
+  string last_name = 2;
+  string email = 3;
+  string phone = 4;
+}
+
+message UpdateProfileResponse {
+  Status status = 1;
+  Person person = 2;
+}
+
+// ════════════════════════════════════════════════════════════════════════
+//  StudentIdManager
+// ════════════════════════════════════════════════════════════════════════
+
+message GetMingaStudentIdsRequest {
+  string minga_hash = 1;
+}
+
+message GetMingaStudentIdsResponse {
+  Status status = 1;
+  repeated StudentId student_ids = 2;
+}
+
+message StudentId {
+  int32 id = 1;
+  string person_hash = 2;
+  string student_id = 3;
+  string image_url = 4;
+  bool active = 5;
+}
+
+// ════════════════════════════════════════════════════════════════════════
+//  Notifications — correct wire format decoded from HAR
+//
+//  GetNotifications REQ: field 2 = limit (int), field 3 = filter ("all")
+//  RESP: repeated field 1 = NotificationEnvelope
+//    field 1 = "$<uuid>" key
+//    field 2 = NotificationMsg (id, title, body, ts_ms, icon, color, viewed)
+// ════════════════════════════════════════════════════════════════════════
+
+message GetNotificationsRealRequest {
+  int32  limit  = 2;
+  string filter = 3;
+}
+
+message NotificationMsg {
+  string id         = 1;
+  string title      = 2;
+  string body       = 3;
+  int64  created_ms = 5;  // Unix timestamp in milliseconds
+  string icon       = 7;
+  string color      = 8;
+  int32  viewed     = 9;
+}
+
+message NotificationEnvelope {
+  string          key          = 1;
+  NotificationMsg notification = 2;
+}
+
+message GetNotificationsRealResponse {
+  repeated NotificationEnvelope items = 1;
+}
+
+// MarkViewed sends an empty body — marks all notifications as viewed.
+message MarkViewedAllRequest {}
+message MarkViewedAllResponse {
+  int32 count = 1;
+}
+
+// ════════════════════════════════════════════════════════════════════════
+//  PeopleManager/readPeople — detailed person profile
+//
+//  REQ: field 1 = person_hash, field 2 = 1 (include details flag)
+//  RESP: field 3 = PersonDetail (not field 2 as in ReadPeopleResponse)
+// ════════════════════════════════════════════════════════════════════════
+
+message PersonProfileView {
+  string name             = 1;
+  string avatar_url       = 5;
+  string grade            = 8;
+  repeated string parent_email = 13;
+}
+
+message PersonDetail {
+  PersonProfileView view             = 2;
+  int32             active           = 3;
+  int32             role_int         = 4;
+  string            account_role_type = 7;
+  string            color            = 11;
+  string            hash             = 12;
+}
+
+message ReadPersonDetailRequest {
+  string person_hash     = 1;
+  int32  include_details = 2;
+}
+
+message ReadPersonDetailResponse {
+  PersonDetail person = 3;
+}

@@ -1,0 +1,66 @@
+syntax = "proto3";
+package flex_time;
+
+// Timestamp used by the FlexTime service.
+// Fields 1-3 are year/month/day. Field 4 is extra context: 1 for date-range
+// queries, seconds-since-midnight for GetMyRegistrations-style queries.
+message FlexTimestamp {
+  int32 year  = 1;
+  int32 month = 2;
+  int32 day   = 3;
+  int32 extra = 4;
+}
+
+// ── ListMinimalFlexTimePeriods ───────────────────────────────────────────
+
+message ListMinimalFlexTimePeriodsRequest {
+  FlexTimestamp start_date = 1;
+  FlexTimestamp end_date   = 2;
+}
+
+message MinimalFlexTimePeriod {
+  int64         id         = 1;
+  string        name       = 2;
+  FlexTimestamp date       = 3;
+  string        start_time = 4;
+  string        end_time   = 5;
+  int32         active     = 6;
+}
+
+message ListMinimalFlexTimePeriodsResponse {
+  repeated MinimalFlexTimePeriod periods = 1;
+}
+
+// ── ListFlexTimeActivityInstances ────────────────────────────────────────
+
+message ListFlexTimeActivityInstancesRequest {
+  // field 3 is the period id (fields 1–2 are unused / unobserved)
+  int64 period_id = 3;
+}
+
+message FlexTimeActivity {
+  int64  id               = 1;
+  int64  term_id          = 2;
+  string name             = 3;
+  int32  capacity         = 4;
+  string description      = 11;
+  int32  registered_count = 12;
+  string room             = 18;
+}
+
+message FlexTimeActivityInstance {
+  int64            id          = 1;
+  int64            term_id     = 2;
+  int64            activity_id = 3;
+  int64            period_id   = 4;
+  FlexTimeActivity activity    = 6;
+}
+
+message ListFlexTimeActivityInstancesResponse {
+  repeated FlexTimeActivityInstance instances = 1;
+}
+
+service FlexTimeManager {
+  rpc ListMinimalFlexTimePeriods(ListMinimalFlexTimePeriodsRequest) returns (ListMinimalFlexTimePeriodsResponse);
+  rpc ListFlexTimeActivityInstances(ListFlexTimeActivityInstancesRequest) returns (ListFlexTimeActivityInstancesResponse);
+}

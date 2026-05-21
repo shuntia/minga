@@ -1,0 +1,42 @@
+syntax = "proto3";
+package minga.student_schedule;
+
+// Same timestamp used by FlexTime (field 4 = extra, always 1 for date queries).
+message ScheduleTimestamp {
+  int32 year  = 1;
+  int32 month = 2;
+  int32 day   = 3;
+  int32 extra = 4;
+}
+
+// Schedule response uses a plain date (no extra field).
+message ScheduleDate {
+  int32 year  = 1;
+  int32 month = 2;
+  int32 day   = 3;
+}
+
+message GetStudentScheduleRequest {
+  string            person_hash = 1;
+  ScheduleTimestamp start_date  = 2;
+  ScheduleTimestamp end_date    = 3;
+}
+
+message ScheduleItem {
+  int64        id         = 1;
+  string       class_name = 2;
+  string       period     = 3;
+  string       term       = 4;
+  ScheduleDate date       = 5;
+  string       start_time = 6;
+  string       end_time   = 7;
+  string       teacher    = 8;
+}
+
+message GetStudentScheduleResponse {
+  repeated ScheduleItem items = 1;
+}
+
+service StudentScheduleManager {
+  rpc GetStudentScheduleForRecipient(GetStudentScheduleRequest) returns (GetStudentScheduleResponse);
+}

@@ -1,0 +1,78 @@
+syntax = "proto3";
+package hall_pass;
+
+// ── GetMingaHallPassTypes ────────────────────────────────────────────────
+// REQ field 1 = active filter (1), field 2 = show_to_student flag (1)
+
+message GetMingaHallPassTypesRequest {
+  int32 active           = 1;
+  int32 show_to_student  = 2;
+}
+
+message HallPassType {
+  int64  id               = 1;
+  string name             = 2;
+  string icon             = 5;
+  string color            = 7;
+  int32  duration_minutes = 13;
+}
+
+message GetMingaHallPassTypesResponse {
+  repeated HallPassType types = 1;
+}
+
+// ── GetPeopleByRoles (hall-pass grantors) ───────────────────────────────
+// Uses PeopleCollection/GetPeopleByRoles but response has a different
+// compact PersonViewMinimal layout (hash=field1, first=field8, last=field9).
+
+message HallPassGrantor {
+  string hash       = 1;
+  string first_name = 8;
+  string last_name  = 9;
+}
+
+message GetHallPassGrantorsRequest {
+  repeated string role      = 1;
+  int32           can_grant = 2;
+}
+
+message GetHallPassGrantorsResponse {
+  repeated HallPassGrantor persons = 1;
+}
+
+// ── CreateHallPass ──────────────────────────────────────────────────────
+// Best-guess schema: the server infers student from the auth token.
+// field 1 = pass type id; exact additional fields TBD.
+
+message CreateHallPassRequest {
+  int64  type_id      = 1;
+  string student_hash = 4;
+}
+
+message CreateHallPassResponse {
+  int64 id = 1;
+}
+
+// ── GetHallPassesForRecipient ───────────────────────────────────────────
+
+message GetHallPassesForRecipientRequest {
+  string person_hash = 1;
+}
+
+message ActiveHallPass {
+  int64  id         = 1;
+  string type_name  = 2;
+  string start_time = 3;
+  string end_time   = 4;
+  string status     = 5;
+}
+
+message GetHallPassesForRecipientResponse {
+  repeated ActiveHallPass passes = 1;
+}
+
+service HallPassManager {
+  rpc GetMingaHallPassTypes(GetMingaHallPassTypesRequest) returns (GetMingaHallPassTypesResponse);
+  rpc CreateHallPass(CreateHallPassRequest) returns (CreateHallPassResponse);
+  rpc GetHallPassesForRecipient(GetHallPassesForRecipientRequest) returns (GetHallPassesForRecipientResponse);
+}

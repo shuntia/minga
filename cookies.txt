@@ -1,0 +1,5 @@
+# Netscape HTTP Cookie File
+# https://curl.haxx.se/rfc/cookie_spec.html
+# This is a generated file! Do not edit.
+
+.minga.io	TRUE	/	TRUE	1779299212	__cf_bm	NN.G2T2C7.geXR.GH4g3_qyk9YeO6T68hMB0bjlSFXg-1779297412.3275125-1.0.1.1-Koaz2LC3uctd3sDZvVPKx8z_.BGj9bhgY7NUPXH13W300oGbCJGE4TUrOo8k6htFXZ.Rjanc5b5L4CSgq2y17mpChBZq8wYh5rdPGkmNjWxZVSGhJEs_8e0ido0Qz0NG

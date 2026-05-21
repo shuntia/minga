@@ -1,0 +1,62 @@
+syntax = "proto3";
+
+package minga;
+
+import "common.proto";
+
+message GetPeopleCollectionRequest {
+  string token = 1;
+}
+
+message GetPeopleCollectionResponse {
+  string token = 1;
+  Person person = 2;
+  string remove_person = 3;
+  PersonAuthDetails person_auth_details = 4;
+  PersonAdminDetails person_admin_details = 5;
+}
+
+message PersonAuthDetails {
+  string email = 1;
+  bool email_verified = 2;
+  bool has_pin = 3;
+}
+
+message PersonAdminDetails {
+  string created_by = 1;
+  Date created_at = 2;
+  Date last_login = 3;
+  int32 login_count = 4;
+}
+
+message SearchPeopleCollectionRequest {
+  string filter = 1;
+}
+
+message SearchPeopleCollectionResponse {
+  repeated Person persons = 1;
+}
+
+message GetPersonRequest {
+  repeated string hash = 1;
+}
+
+message GetPersonResponse {
+  repeated Person person_list = 1;
+}
+
+message GetPeopleByRolesRequest {
+  repeated string role = 1;
+  bool can_grant_hall_pass = 2;
+}
+
+message GetPeopleByRolesResponse {
+  repeated Person persons = 1;
+}
+
+service PeopleCollection {
+  rpc GetPeopleCollection(GetPeopleCollectionRequest) returns (GetPeopleCollectionResponse);
+  rpc SearchPeopleCollection(SearchPeopleCollectionRequest) returns (SearchPeopleCollectionResponse);
+  rpc GetPerson(GetPersonRequest) returns (GetPersonResponse);
+  rpc GetPeopleByRoles(GetPeopleByRolesRequest) returns (GetPeopleByRolesResponse);
+}
